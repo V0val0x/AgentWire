@@ -15,6 +15,11 @@ readme = "../../README.md"
 name = "agentwire"
 path = "src/main.rs"
 
+[package.metadata.binstall]
+pkg-url = "{ repo }/releases/download/v{ version }/agentwire-{ target }.tar.gz"
+bin-dir = "agentwire{ binary-ext }"
+pkg-fmt = "tgz"
+
 [lints]
 workspace = true
 

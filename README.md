@@ -37,7 +37,13 @@
 
 ## 60-second quickstart
 
-Install the latest SHA-256-verified binary on macOS (`arm64`/`x86_64`) or Linux (`x86_64`):
+Install via **Homebrew** (macOS / Linux):
+
+```bash
+brew install v0val0x/agentwire/agentwire
+```
+
+Or install the latest SHA-256-verified binary directly on macOS (`arm64`/`x86_64`) or Linux (`x86_64`):
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/V0val0x/AgentWire/main/scripts/install.sh | bash

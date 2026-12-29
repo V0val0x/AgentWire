@@ -1,0 +1,30 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.V0val0x/agentwire",
+  "title": "AgentWire",
+  "description": "Rust firewall, Lazy MCP Tool Hydration proxy (94.1% token cut), and zero-PII OTel exporter",
+  "version": "0.1.0",
+  "websiteUrl": "https://github.com/V0val0x/AgentWire",
+  "repository": {
+    "url": "https://github.com/V0val0x/AgentWire",
+    "source": "github",
+    "id": "1516989325"
+  },
+  "_meta": {
+    "io.modelcontextprotocol.registry/publisher-provided": {
+      "distribution": "github-releases",
+      "transports": [
+        "stdio"
+      ],
+      "platforms": [
+        "aarch64-apple-darwin",
+        "x86_64-apple-darwin",
+        "x86_64-unknown-linux-gnu"
+      ],
+      "checksumsUrl": "https://github.com/V0val0x/AgentWire/releases/download/v0.1.0/SHA256SUMS.txt",
+      "installScripts": {
+        "unix": "https://raw.githubusercontent.com/V0val0x/AgentWire/main/scripts/install.sh"
+      }
+    }
+  }
+}
