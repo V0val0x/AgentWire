@@ -79,7 +79,6 @@ name = "agentwire-proxy"
 version = "0.1.0"
 dependencies = [
  "agentwire-core",
- "agentwire-hydrate",
  "agentwire-otel",
  "agentwire-policy",
  "agentwire-storage",
@@ -112,7 +111,6 @@ dependencies = [
 name = "agentwire-supervisor"
 version = "0.1.0"
 dependencies = [
- "agentwire-core",
  "nix",
  "thiserror",
 ]
@@ -1498,7 +1496,6 @@ dependencies = [
  "agentwire-policy",
  "agentwire-proxy",
  "agentwire-storage",
- "agentwire-supervisor",
  "anyhow",
  "axum",
  "reqwest",

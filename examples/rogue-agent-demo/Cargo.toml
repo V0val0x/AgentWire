@@ -17,7 +17,6 @@ agentwire-core.workspace = true
 agentwire-policy.workspace = true
 agentwire-proxy.workspace = true
 agentwire-storage.workspace = true
-agentwire-supervisor.workspace = true
 anyhow.workspace = true
 axum.workspace = true
 reqwest.workspace = true

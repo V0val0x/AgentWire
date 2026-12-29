@@ -10,7 +10,6 @@ workspace = true
 
 [dependencies]
 agentwire-core.workspace = true
-agentwire-hydrate.workspace = true
 agentwire-otel.workspace = true
 agentwire-policy.workspace = true
 agentwire-storage.workspace = true

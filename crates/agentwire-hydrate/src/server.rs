@@ -697,7 +697,7 @@ done
         let cfg = DownstreamServerConfig {
             name: "exits_immediately".to_string(),
             command: "/bin/sh".to_string(),
-            args: vec!["-c".to_string(), "exit 0".to_string()],
+            args: vec!["-c".to_string(), "IFS= read -r _line; exit 0".to_string()],
             env: BTreeMap::new(),
             rpc_timeout_ms: None,
         };
@@ -705,7 +705,10 @@ done
             .await
             .err()
             .expect("must fail on EOF");
-        assert!(err.to_string().contains("closed stdout unexpectedly"));
+        assert!(
+            err.to_string().contains("closed stdout unexpectedly"),
+            "unexpected error: {err}"
+        );
     }
 
     #[cfg(unix)]
