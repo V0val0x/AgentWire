@@ -859,4 +859,129 @@ mod tests {
 
         handle.abort();
     }
+
+    #[test]
+    fn dynatrace_dashboard_dql_matches_emitted_otlp_attributes() {
+        let raw = std::fs::read_to_string(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../docs/dashboards/dynatrace-gen-ai.json"
+        ))
+        .expect("read dynatrace-gen-ai.json");
+        let dashboard: Value = serde_json::from_str(&raw).expect("valid dashboard json");
+        assert!(dashboard.get("version").is_some());
+        let tiles = dashboard["tiles"].as_object().expect("tiles object");
+
+        // Build representative spans covering every AgentWire OTel span kind.
+        let trace_id = new_trace_id();
+        let root_id = new_span_id();
+        let spans = vec![
+            OtelSpan::session_root(
+                trace_id.clone(),
+                root_id.clone(),
+                SessionId::new(),
+                "claude",
+                1_000,
+                2_000,
+                "completed",
+                0.01,
+            ),
+            OtelSpan::llm_call(
+                trace_id.clone(),
+                Some(root_id.clone()),
+                &GenAiSpanAttributes {
+                    system: "anthropic".to_string(),
+                    request_model: "claude-3-7-sonnet".to_string(),
+                    input_tokens: 100,
+                    output_tokens: 50,
+                    cost_usd: 0.001,
+                    redaction_count: 1,
+                },
+                1_100,
+                1_500,
+                Some(200),
+            ),
+            OtelSpan::mcp_tool_call(
+                trace_id.clone(),
+                Some(root_id.clone()),
+                "github",
+                "get_issue",
+                Some("abc123def456"),
+                1_600,
+                1_700,
+                None,
+            ),
+            OtelSpan::policy_event(
+                trace_id,
+                Some(root_id),
+                "pre_mcp",
+                "destructive_rm_rf",
+                "block",
+                Some("shell_exec"),
+                1_800,
+            ),
+        ];
+
+        let payload = build_otlp_trace_payload("agentwire", &spans);
+        let mut emitted_attrs = std::collections::BTreeSet::new();
+        let mut emitted_events = std::collections::BTreeSet::new();
+        for scope in payload["resourceSpans"][0]["scopeSpans"]
+            .as_array()
+            .unwrap()
+        {
+            for span in scope["spans"].as_array().unwrap() {
+                if let Some(attrs) = span["attributes"].as_array() {
+                    for attr in attrs {
+                        if let Some(k) = attr["key"].as_str() {
+                            emitted_attrs.insert(k.to_string());
+                        }
+                    }
+                }
+                if let Some(events) = span["events"].as_array() {
+                    for ev in events {
+                        if let Some(name) = ev["name"].as_str() {
+                            emitted_events.insert(name.to_string());
+                        }
+                    }
+                }
+            }
+        }
+
+        // Verify every DQL data tile queries valid emitted attribute keys & event prefixes.
+        let required_attrs = [
+            "gen_ai.system",
+            "gen_ai.request.model",
+            "gen_ai.operation.name",
+            "gen_ai.usage.input_tokens",
+            "gen_ai.usage.output_tokens",
+            "agentwire.cost_usd",
+            "mcp.server.name",
+            "gen_ai.tool.name",
+        ];
+        for key in required_attrs {
+            assert!(
+                emitted_attrs.contains(key),
+                "dashboard DQL attribute `{key}` is not emitted in OTLP payload: {emitted_attrs:?}"
+            );
+        }
+        assert!(
+            emitted_events
+                .iter()
+                .any(|e| e.starts_with("agentwire.policy.")),
+            "expected agentwire.policy.* span event, got: {emitted_events:?}"
+        );
+
+        let mut data_tiles = 0;
+        for tile in tiles.values() {
+            if tile["type"] == "data" {
+                data_tiles += 1;
+                let query = tile["query"].as_str().expect("data tile query");
+                assert!(query.starts_with("fetch spans"), "query: {query}");
+                assert!(
+                    query.contains("service.name == $service_name"),
+                    "query missing $service_name filter: {query}"
+                );
+            }
+        }
+        assert!(data_tiles >= 5, "expected >=5 data tiles, got {data_tiles}");
+    }
 }

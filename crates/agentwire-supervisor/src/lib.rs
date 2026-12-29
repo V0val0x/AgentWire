@@ -18,6 +18,10 @@ use nix::sys::signal::{Signal, killpg};
 use nix::unistd::Pid;
 #[cfg(unix)]
 use std::os::unix::process::CommandExt;
+#[cfg(windows)]
+use std::os::windows::io::AsRawHandle;
+#[cfg(windows)]
+use win32job::Job;
 
 /// Errors returned by the process supervisor.
 #[derive(Debug, Error)]
@@ -122,6 +126,8 @@ struct ManagedEntry {
     id: ManagedProcessId,
     command: String,
     child: Child,
+    #[cfg(windows)]
+    job: Option<Job>,
 }
 
 /// Default process supervisor using safe `nix` process-group APIs on Unix.
@@ -271,6 +277,22 @@ impl ProcessSupervisor for DefaultProcessSupervisor {
             .spawn()
             .map_err(|err| SupervisorError::Spawn(format!("{}: {err}", spec.program)))?;
         let pid = child.id();
+
+        #[cfg(windows)]
+        let job = {
+            let job = Job::create()
+                .map_err(|err| SupervisorError::Spawn(format!("create job object: {err}")))?;
+            let mut info = job
+                .query_extended_limit_info()
+                .map_err(|err| SupervisorError::Spawn(format!("query job limits: {err}")))?;
+            info.limit_kill_on_job_close();
+            job.set_extended_limit_info(&mut info)
+                .map_err(|err| SupervisorError::Spawn(format!("set job limits: {err}")))?;
+            job.assign_process(child.as_raw_handle() as _)
+                .map_err(|err| SupervisorError::Spawn(format!("assign process to job: {err}")))?;
+            Some(job)
+        };
+
         let id = ManagedProcessId { pid, pgid: pid };
         let command = if spec.args.is_empty() {
             spec.program.clone()
@@ -282,7 +304,16 @@ impl ProcessSupervisor for DefaultProcessSupervisor {
             .entries
             .lock()
             .map_err(|_| SupervisorError::Spawn("registry mutex poisoned".to_string()))?;
-        guard.insert(pid, ManagedEntry { id, command, child });
+        guard.insert(
+            pid,
+            ManagedEntry {
+                id,
+                command,
+                child,
+                #[cfg(windows)]
+                job,
+            },
+        );
         self.last_pid.store(pid, Ordering::Release);
         Ok(id)
     }
@@ -364,6 +395,8 @@ impl ProcessSupervisor for DefaultProcessSupervisor {
         #[cfg(not(unix))]
         {
             let _ = grace;
+            #[cfg(windows)]
+            drop(entry.job.take());
             let _ = entry.child.kill();
             let exit_code = entry.child.wait().ok().and_then(|s| s.code());
             Ok(ShutdownOutcome {

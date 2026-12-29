@@ -233,3 +233,76 @@ fn cli_wrap_exports_zero_pii_otlp_session_span_with_auth_header() {
 
     let _ = fs::remove_dir_all(&dir);
 }
+
+#[cfg(unix)]
+#[test]
+fn cli_wrap_interactive_tui_renders_and_quits_cleanly_in_pty() {
+    let dir = temp_dir("pty-tui");
+    let db_path = dir.join("flight_recorder.db");
+    let bin = env!("CARGO_BIN_EXE_agentwire");
+
+    let script = r#"
+import fcntl, os, pty, re, select, struct, subprocess, sys, termios, time
+
+ANSI_RE = re.compile(rb"\x1b\[[0-9;?]*[a-zA-Z]")
+
+bin_path = sys.argv[1]
+master, slave = pty.openpty()
+fcntl.ioctl(slave, termios.TIOCSWINSZ, struct.pack("HHHH", 24, 100, 0, 0))
+proc = subprocess.Popen(
+    [bin_path, "wrap", "--", "/bin/sh", "-c", "sleep 5"],
+    stdin=slave, stdout=slave, stderr=slave, close_fds=True,
+)
+os.close(slave)
+
+buf = bytearray()
+deadline = time.time() + 5.0
+sent_q = False
+while time.time() < deadline:
+    r, _, _ = select.select([master], [], [], 0.1)
+    if master in r:
+        try:
+            chunk = os.read(master, 4096)
+        except OSError:
+            break
+        if not chunk:
+            break
+        buf.extend(chunk)
+        plain = ANSI_RE.sub(b"", bytes(buf))
+        if not sent_q and b"Flight" in plain and b"Recorder" in plain:
+            os.write(master, b"q")
+            sent_q = True
+    if proc.poll() is not None and not r:
+        break
+
+if not sent_q and proc.poll() is None:
+    try:
+        os.write(master, b"q")
+    except OSError:
+        pass
+try:
+    rc = proc.wait(timeout=4)
+except subprocess.TimeoutExpired:
+    proc.kill()
+    rc = proc.wait()
+
+os.close(master)
+plain = ANSI_RE.sub(b"", bytes(buf))
+assert b"Flight" in plain and b"Recorder" in plain, f"TUI did not render; len={len(buf)}, sample={plain[:200]!r}"
+assert rc == 0, f"expected exit 0, got {rc}"
+"#;
+
+    let output = Command::new("python3")
+        .env("AGENTWIRE_DB_PATH", &db_path)
+        .args(["-c", script, bin])
+        .output()
+        .expect("run pty harness");
+    assert!(
+        output.status.success(),
+        "pty test failed:\nstdout: {}\nstderr: {}",
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
+    );
+
+    let _ = fs::remove_dir_all(&dir);
+}

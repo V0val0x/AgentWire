@@ -53,3 +53,28 @@ mod unix_tests {
         assert!(supervisor.list_active().is_empty());
     }
 }
+
+#[cfg(windows)]
+mod windows_tests {
+    use std::time::Duration;
+
+    use agentwire_supervisor::{
+        DefaultProcessSupervisor, ProcessSpec, ProcessSupervisor, StdioMode,
+    };
+
+    #[test]
+    fn terminates_windows_job_object_cleanly() {
+        let supervisor = DefaultProcessSupervisor::new();
+        let mut spec = ProcessSpec::new(
+            "cmd",
+            vec!["/C".to_string(), "timeout /T 5 /NOBREAK > NUL".to_string()],
+        );
+        spec.stdio = StdioMode::Null;
+
+        let id = supervisor.spawn_isolated(&spec).expect("spawn isolated");
+        let _outcome = supervisor
+            .terminate_group(id, Duration::from_millis(300))
+            .expect("terminate job");
+        assert!(supervisor.list_active().is_empty());
+    }
+}

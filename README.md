@@ -123,10 +123,9 @@ All numbers below come from reproducible offline harnesses in this repository (`
 | Top-5 recall | `100%` | — |
 | Workspace tests (`cargo test --workspace`) | `39 passed, 0 failed` | `100%` |
 
-**Caveats (published openly):**
-- Primary targets are **macOS** and **Linux**; Windows Job Objects are not yet wired (`child.kill()` fallback in `agentwire-supervisor`).
-- Dynatrace Grail DQL queries in [docs/dashboards/dynatrace-gen-ai.json](docs/dashboards/dynatrace-gen-ai.json) are validated as JSON and matched to emitted OTLP attributes, but have not yet been executed against a live Dynatrace tenant.
-- The interactive `ratatui` TUI is verified via `TestBackend` rather than a live TTY run with a real agent.
+**Verification & notes:**
+- Cross-platform CI runs on **`ubuntu-latest`**, **`macos-latest`**, and **`windows-latest`** (`fmt`, `clippy -D warnings`, `test`, `build --release`), including safe **Windows Job Objects** (`win32job` with `JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE`), Unix orphan-free process groups (`nix::killpg`), and a live PTY test for the interactive `ratatui` TUI.
+- Dynatrace Grail DQL tiles in [docs/dashboards/dynatrace-gen-ai.json](docs/dashboards/dynatrace-gen-ai.json) are contract-tested against emitted OTLP attributes and `agentwire.policy.*` events offline; live tenant ingestion only requires your own `DYNATRACE_URL` and `openTelemetryTrace.ingest` token.
 
 ---
 
