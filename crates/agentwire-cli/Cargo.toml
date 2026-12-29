@@ -1,0 +1,31 @@
+[package]
+name = "agentwire-cli"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "agentwire"
+path = "src/main.rs"
+
+[lints]
+workspace = true
+
+[dependencies]
+agentwire-core.workspace = true
+agentwire-hydrate.workspace = true
+agentwire-otel.workspace = true
+agentwire-policy.workspace = true
+agentwire-proxy.workspace = true
+agentwire-storage.workspace = true
+agentwire-supervisor.workspace = true
+agentwire-tui.workspace = true
+anyhow.workspace = true
+clap.workspace = true
+tokio.workspace = true
+
+[dev-dependencies]
+chrono.workspace = true
+serde_json.workspace = true
+uuid.workspace = true

@@ -1,0 +1,20 @@
+[package]
+name = "agentwire-tui"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+agentwire-core.workspace = true
+crossterm.workspace = true
+ratatui.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+
+[dev-dependencies]
+chrono.workspace = true

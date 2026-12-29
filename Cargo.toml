@@ -1,0 +1,63 @@
+[workspace]
+resolver = "3"
+members = [
+    "crates/agentwire-core",
+    "crates/agentwire-supervisor",
+    "crates/agentwire-policy",
+    "crates/agentwire-hydrate",
+    "crates/agentwire-storage",
+    "crates/agentwire-proxy",
+    "crates/agentwire-otel",
+    "crates/agentwire-tui",
+    "crates/agentwire-cli",
+    "examples/rogue-agent-demo",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+license = "Apache-2.0 OR MIT"
+repository = "https://github.com/V0val0x/AgentWire"
+homepage = "https://github.com/V0val0x/AgentWire"
+description = "Single-binary, zero-SDK local firewall, Lazy MCP Tool Hydration proxy, ratatui flight recorder, and zero-PII OpenTelemetry exporter for CLI/IDE coding agents."
+keywords = ["mcp", "ai-agents", "firewall", "opentelemetry", "proxy"]
+categories = ["command-line-utilities", "development-tools", "network-programming"]
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+all = "warn"
+
+[workspace.dependencies]
+agentwire-core = { path = "crates/agentwire-core" }
+agentwire-supervisor = { path = "crates/agentwire-supervisor" }
+agentwire-policy = { path = "crates/agentwire-policy" }
+agentwire-hydrate = { path = "crates/agentwire-hydrate" }
+agentwire-storage = { path = "crates/agentwire-storage" }
+agentwire-proxy = { path = "crates/agentwire-proxy" }
+agentwire-otel = { path = "crates/agentwire-otel" }
+agentwire-tui = { path = "crates/agentwire-tui" }
+
+tokio = { version = "1", features = ["full"] }
+axum = "0.8"
+hyper = { version = "1", features = ["full"] }
+clap = { version = "4", features = ["derive", "env"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+toml = "0.8"
+thiserror = "2"
+anyhow = "1"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+ratatui = "0.29"
+crossterm = "0.28"
+rusqlite = { version = "0.32", features = ["bundled"] }
+sha2 = "0.10"
+regex = "1"
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls", "stream"] }
+uuid = { version = "1", features = ["v4", "serde"] }
+chrono = { version = "0.4", features = ["serde"] }
+nix = { version = "0.29", features = ["process", "signal"] }
+futures-util = "0.3"

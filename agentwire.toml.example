@@ -1,0 +1,37 @@
+# AgentWire Policy & MCP Hydration Configuration
+# Copy to `agentwire.toml` or pass via `--policy agentwire.toml`.
+
+# Hard USD budget cap for a wrapped session (fails closed with HTTP 429).
+budget_cap_usd = 5.00
+
+# Consecutive identical tool calls before the SHA-256 loop breaker halts the session.
+loop_threshold = 3
+
+# Minimum length of `.env` values eligible for automatic egress redaction.
+min_env_secret_len = 8
+
+# Shannon entropy threshold (bits/char) for high-entropy literal redaction.
+entropy_threshold = 4.5
+
+# Optional path to a `.env` file loaded automatically for secret scrubbing.
+dotenv_path = ".env"
+
+# Block destructive shell/tool invocations (`rm -rf`, `git push --force`, secret exfil, `~/.ssh`).
+block_destructive_tools = true
+
+# Optional downstream MCP servers aggregated behind `agentwire mcp-proxy --hydrate`.
+# You can also point `--config` directly at a Claude/Cursor `mcp.json` file.
+#
+# [[mcp_servers]]
+# name = "filesystem"
+# command = "npx"
+# args = ["-y", "@modelcontextprotocol/server-filesystem", "."]
+# rpc_timeout_ms = 30000
+#
+# [[mcp_servers]]
+# name = "github"
+# command = "npx"
+# args = ["-y", "@modelcontextprotocol/server-github"]
+# rpc_timeout_ms = 30000
+# [mcp_servers.env]
+# GITHUB_PERSONAL_ACCESS_TOKEN = "${GITHUB_TOKEN}"

@@ -1,0 +1,30 @@
+[package]
+name = "agentwire-proxy"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+agentwire-core.workspace = true
+agentwire-hydrate.workspace = true
+agentwire-otel.workspace = true
+agentwire-policy.workspace = true
+agentwire-storage.workspace = true
+axum.workspace = true
+chrono.workspace = true
+futures-util.workspace = true
+hyper.workspace = true
+reqwest.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+tokio.workspace = true
