@@ -6,7 +6,9 @@ use std::path::PathBuf;
 use std::process::{Child, Command, Stdio};
 use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::{Arc, Mutex};
-use std::time::{Duration, Instant};
+use std::time::Duration;
+#[cfg(unix)]
+use std::time::Instant;
 
 use thiserror::Error;
 
@@ -286,7 +288,7 @@ impl ProcessSupervisor for DefaultProcessSupervisor {
                 .query_extended_limit_info()
                 .map_err(|err| SupervisorError::Spawn(format!("query job limits: {err}")))?;
             info.limit_kill_on_job_close();
-            job.set_extended_limit_info(&mut info)
+            job.set_extended_limit_info(&info)
                 .map_err(|err| SupervisorError::Spawn(format!("set job limits: {err}")))?;
             job.assign_process(child.as_raw_handle() as _)
                 .map_err(|err| SupervisorError::Spawn(format!("assign process to job: {err}")))?;
