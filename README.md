@@ -36,7 +36,7 @@ AgentWire drops in front of any agent via a single `agentwire wrap` command — 
 ## Key Capabilities
 
 1. **Lazy MCP Tool Hydration (`agentwire mcp-proxy --hydrate`)**
-   Aggregates $N$ downstream MCP servers (`agentwire.toml` or Claude/Cursor `mcp.json`) behind a 3-tool meta-interface (`wire_search_tools`, `wire_describe_tool`, `wire_call_tool`) powered by local BM25 + lexical/tag ranking, with per-RPC timeouts and fail-closed policy routing.
+   Aggregates multiple downstream MCP servers (`agentwire.toml` or Claude/Cursor `mcp.json`) behind a 3-tool meta-interface (`wire_search_tools`, `wire_describe_tool`, `wire_call_tool`) powered by local BM25 + lexical/tag ranking, with per-RPC timeouts and fail-closed policy routing.
 2. **Fail-Closed Firewall (`agentwire-policy`)**
    - Pre-LLM egress scrubber: auto-loads `.env` values (`>= 8` chars), regexes for Anthropic/OpenAI/AWS/GitHub/Bearer/PEM keys, and Shannon entropy scanning -> `[REDACTED:<TYPE>]`.
    - Destructive tool/command guard: blocks `rm -rf`, `git push --force`, `curl|wget` secret piping, and `~/.ssh` / `/etc/shadow` access.

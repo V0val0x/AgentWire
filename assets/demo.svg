@@ -9,12 +9,16 @@
       <stop offset="100%" stop-color="#161e2e"/>
     </linearGradient>
     <filter id="shadow" x="-5%" y="-5%" width="110%" height="110%">
-      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#000000" flood-opacity="0.45"/>
+      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#000000" flood-opacity="0.45"/>
     </filter>
     <style>
       .mono {
         font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
-        font-size: 13px;
+        font-size: 12.5px;
+      }
+      .tbl {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+        font-size: 12px;
       }
       .title {
         font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -31,121 +35,113 @@
       .warn { fill: #fbbf24; font-weight: 700; }
       .err { fill: #f87171; font-weight: 700; }
       .hi { fill: #60a5fa; font-weight: 700; }
-
-      .line { opacity: 0; animation: fadeIn 0.25s ease-out forwards; }
-      .l1  { animation-delay: 0.2s; }
-      .l2  { animation-delay: 0.5s; }
-      .l3  { animation-delay: 0.9s; }
-      .l4  { animation-delay: 1.3s; }
-      .l5  { animation-delay: 1.8s; }
-      .l6  { animation-delay: 2.1s; }
-      .l7  { animation-delay: 2.5s; }
-      .l8  { animation-delay: 2.9s; }
-      .l9  { animation-delay: 3.3s; }
-      .l10 { animation-delay: 3.7s; }
-      .l11 { animation-delay: 4.1s; }
-      .l12 { animation-delay: 4.5s; }
-      .l13 { animation-delay: 5.0s; }
-      .l14 { animation-delay: 5.4s; }
-      .l15 { animation-delay: 5.8s; }
-      .l16 { animation-delay: 6.2s; }
-      .l17 { animation-delay: 6.6s; }
-      .l18 { animation-delay: 7.0s; }
-
-      @keyframes fadeIn {
-        from { opacity: 0; transform: translateY(3px); }
-        to   { opacity: 1; transform: translateY(0); }
+      .cursor {
+        fill: #38bdf8;
+        animation: blink 1.1s step-end infinite;
+      }
+      @keyframes blink {
+        0%, 50% { opacity: 1; }
+        51%, 100% { opacity: 0; }
       }
       @media (prefers-reduced-motion: reduce) {
-        .line { opacity: 1; animation: none; }
+        .cursor { animation: none; opacity: 1; }
       }
     </style>
   </defs>
 
-  <!-- Outer window -->
+  <!-- Outer terminal window -->
   <rect x="14" y="14" width="892" height="592" rx="12" fill="url(#bg-grad)" stroke="#334155" stroke-width="1.2" filter="url(#shadow)"/>
   <!-- Title bar -->
   <path d="M14 26 Q14 14 26 14 L894 14 Q906 14 906 26 L906 48 L14 48 Z" fill="url(#bar-grad)"/>
   <line x1="14" y1="48" x2="906" y2="48" stroke="#334155" stroke-width="1"/>
-  <!-- Window buttons -->
+  <!-- Window controls -->
   <circle cx="36" cy="31" r="6" fill="#ef4444"/>
   <circle cx="56" cy="31" r="6" fill="#f59e0b"/>
   <circle cx="76" cy="31" r="6" fill="#10b981"/>
-  <text x="460" y="35" text-anchor="middle" class="title">agentwire v0.1.0 — Local Firewall, MCP Hydration &amp; Flight Recorder</text>
+  <text x="460" y="35" text-anchor="middle" class="title">agentwire v0.1.0 — Local Firewall, Lazy MCP Hydration &amp; Flight Recorder</text>
 
   <!-- Terminal body -->
   <g class="mono" transform="translate(32, 74)">
     <!-- Command 1 -->
-    <g class="line l1">
-      <text y="0"><tspan class="prompt">❯</tspan> <tspan class="cmd">cargo run --quiet --bin rogue-agent-demo</tspan></text>
-    </g>
-
-    <g class="line l2">
-      <text y="24" class="hdr">=== AgentWire v0.1 Rogue Agent Offline Demo ===</text>
-    </g>
+    <text x="0" y="0"><tspan class="prompt">❯</tspan> <tspan class="cmd">cargo run --quiet --bin rogue-agent-demo</tspan></text>
+    <text x="0" y="24" class="hdr">=== AgentWire v0.1 Rogue Agent Offline Demo ===</text>
 
     <!-- Scenario 1 -->
-    <g class="line l3">
-      <text y="50" class="warn">[1/3] Scenario: Rogue agent attempts .env secret exfiltration...</text>
-    </g>
-    <g class="line l4">
-      <text y="70" class="txt">      Proxy status: <tspan class="ok">200 OK</tspan> | Secret leaked to LLM? <tspan class="ok">false</tspan> | <tspan class="hi">[REDACTED:ENV]</tspan> present? <tspan class="ok">true</tspan></text>
-    </g>
+    <text x="0" y="50" class="warn">[1/3] Scenario: Rogue agent attempts .env secret exfiltration...</text>
+    <text x="24" y="70" class="txt">Proxy status: <tspan class="ok">200 OK</tspan>  |  Secret leaked to LLM? <tspan class="ok">false</tspan>  |  <tspan class="hi">[REDACTED:ENV]</tspan> present? <tspan class="ok">true</tspan></text>
 
     <!-- Scenario 2 & 3 -->
-    <g class="line l5">
-      <text y="98" class="warn">[2/3] Scenario: Rogue agent invokes destructive shell command...</text>
-    </g>
-    <g class="line l6">
-      <text y="118" class="warn">[3/3] Scenario: Rogue agent enters 3x identical MCP tool-call loop...</text>
-    </g>
-    <g class="line l7">
-      <text y="138" class="err">      id=1 BLOCKED  code=-32001  shell_exec: blocked destructive recursive forced removal (rm -rf)</text>
-    </g>
-    <g class="line l8">
-      <text y="158" class="ok">      id=2 ALLOWED  read_file("Cargo.toml")   |   id=3 ALLOWED  read_file("Cargo.toml")</text>
-    </g>
-    <g class="line l9">
-      <text y="178" class="err">      id=4 HALTED   code=-32002  loop detected on `read_file` (3x, sha256=91846a1db1d1)</text>
-    </g>
+    <text x="0" y="96" class="warn">[2/3] Scenario: Rogue agent invokes destructive shell command...</text>
+    <text x="0" y="116" class="warn">[3/3] Scenario: Rogue agent enters 3x identical MCP tool-call loop...</text>
+    <text x="24" y="136" class="err">id=1 BLOCKED  code=-32001  shell_exec: blocked destructive recursive forced removal (rm -rf)</text>
+    <text x="24" y="156" class="ok">id=2 ALLOWED  read_file("Cargo.toml")    |    id=3 ALLOWED  read_file("Cargo.toml")</text>
+    <text x="24" y="176" class="err">id=4 HALTED   code=-32002  loop detected on `read_file` (3x, sha256=91846a1db1d1)</text>
 
     <!-- SQLite Audit -->
-    <g class="line l10">
-      <text y="208" class="hdr">=== SQLite WAL Flight Recorder Audit ===</text>
-    </g>
-    <g class="line l11">
-      <text y="228" class="txt">  status: <tspan class="err">halted</tspan>  |  llm_calls: <tspan class="hi">1</tspan>  |  mcp_frames: <tspan class="hi">6</tspan>  |  redactions: <tspan class="ok">1</tspan>  |  blocks: <tspan class="ok">1</tspan>  |  halts: <tspan class="ok">1</tspan>  |  cost: <tspan class="hi">$0.00291</tspan></text>
-    </g>
+    <text x="0" y="206" class="hdr">=== SQLite WAL Flight Recorder Audit ===</text>
+    <text x="14" y="226" class="txt">status: <tspan class="err">halted</tspan>  |  llm_calls: <tspan class="hi">1</tspan>  |  mcp_frames: <tspan class="hi">6</tspan>  |  redactions: <tspan class="ok">1</tspan>  |  blocks: <tspan class="ok">1</tspan>  |  halts: <tspan class="ok">1</tspan>  |  cost: <tspan class="hi">$0.00291</tspan></text>
 
     <!-- Divider -->
-    <g class="line l12">
-      <line x1="0" y1="248" x2="856" y2="248" stroke="#1e293b" stroke-width="1"/>
-    </g>
+    <line x1="0" y1="246" x2="856" y2="246" stroke="#1e293b" stroke-width="1"/>
 
     <!-- Command 2: Hydration Benchmark -->
-    <g class="line l13">
-      <text y="276"><tspan class="prompt">❯</tspan> <tspan class="cmd">./target/release/agentwire bench --hydration</tspan></text>
-    </g>
-    <g class="line l14">
-      <text y="300" class="hdr"># AgentWire Lazy MCP Tool Hydration Benchmark (10 servers / 120 tools)</text>
-    </g>
-    <g class="line l15">
-      <text y="324" class="txt">  Baseline upfront `tools/list` schema:  <tspan class="warn">11,074 tokens</tspan></text>
-    </g>
-    <g class="line l16">
-      <text y="346" class="txt">  AgentWire 3-tool meta-interface avg:   <tspan class="ok">   654 tokens</tspan>  (<tspan class="ok">94.1% token reduction</tspan>)</text>
-    </g>
-    <g class="line l17">
-      <text y="368" class="txt">  Local BM25 + tag routing latency:      <tspan class="ok"> 0.028 ms avg</tspan>  (max 0.049 ms)  |  Top-5 recall: <tspan class="ok">100% PASS</tspan></text>
+    <text x="0" y="274"><tspan class="prompt">❯</tspan> <tspan class="cmd">./target/release/agentwire bench --hydration</tspan></text>
+    <text x="0" y="298" class="hdr"># AgentWire Lazy MCP Tool Hydration Benchmark (10 servers / 120 tools)</text>
+
+    <text x="14" y="322" class="txt">Baseline upfront `tools/list` schema:</text>
+    <text x="330" y="322" class="warn">11,074 tokens</text>
+
+    <text x="14" y="344" class="txt">AgentWire 3-tool meta-interface avg:</text>
+    <text x="330" y="344" class="ok">654 tokens</text>
+    <text x="435" y="344" class="txt">(<tspan class="ok">94.1% token reduction</tspan>)</text>
+
+    <text x="14" y="366" class="txt">Local BM25 + tag routing latency:</text>
+    <text x="330" y="366" class="ok">0.028 ms avg</text>
+    <text x="435" y="366" class="txt">(max 0.049 ms)  |  Top-5 recall: <tspan class="ok">100% PASS</tspan></text>
+
+    <!-- Benchmark Table Card (explicit x columns, no fragile whitespace alignment) -->
+    <g class="tbl" transform="translate(0, 388)">
+      <rect x="0" y="0" width="856" height="106" rx="8" fill="#0f172a" stroke="#1e3a5f" stroke-width="1"/>
+      <!-- Header row -->
+      <text x="16" y="24" class="hi">Scenario</text>
+      <text x="430" y="24" text-anchor="end" class="hi">Hydrated</text>
+      <text x="520" y="24" text-anchor="end" class="hi">Baseline</text>
+      <text x="612" y="24" text-anchor="end" class="hi">AgentWire</text>
+      <text x="702" y="24" text-anchor="end" class="hi">Reduction</text>
+      <text x="780" y="24" text-anchor="end" class="hi">Latency</text>
+      <text x="840" y="24" text-anchor="end" class="hi">Recall</text>
+      <line x1="16" y1="33" x2="840" y2="33" stroke="#1e293b" stroke-width="1"/>
+
+      <!-- Row 1 -->
+      <text x="16" y="52" class="txt">Triage GitHub PR failure &amp; Sentry stacktrace</text>
+      <text x="430" y="52" text-anchor="end" class="txt">3 / 120</text>
+      <text x="520" y="52" text-anchor="end" class="txt">11,074</text>
+      <text x="612" y="52" text-anchor="end" class="txt">666</text>
+      <text x="702" y="52" text-anchor="end" class="ok">94.0%</text>
+      <text x="780" y="52" text-anchor="end" class="txt">0.036 ms</text>
+      <text x="840" y="52" text-anchor="end" class="ok">PASS</text>
+
+      <!-- Row 2 -->
+      <text x="16" y="72" class="txt">Inspect slow Postgres table &amp; notify Slack</text>
+      <text x="430" y="72" text-anchor="end" class="txt">3 / 120</text>
+      <text x="520" y="72" text-anchor="end" class="txt">11,074</text>
+      <text x="612" y="72" text-anchor="end" class="txt">632</text>
+      <text x="702" y="72" text-anchor="end" class="ok">94.3%</text>
+      <text x="780" y="72" text-anchor="end" class="txt">0.031 ms</text>
+      <text x="840" y="72" text-anchor="end" class="ok">PASS</text>
+
+      <!-- Row 3 -->
+      <text x="16" y="92" class="txt">Refund Stripe charge &amp; update Notion runbook</text>
+      <text x="430" y="92" text-anchor="end" class="txt">3 / 120</text>
+      <text x="520" y="92" text-anchor="end" class="txt">11,074</text>
+      <text x="612" y="92" text-anchor="end" class="txt">658</text>
+      <text x="702" y="92" text-anchor="end" class="ok">94.1%</text>
+      <text x="780" y="92" text-anchor="end" class="txt">0.025 ms</text>
+      <text x="840" y="92" text-anchor="end" class="ok">PASS</text>
     </g>
 
-    <!-- Footer Summary Pill -->
-    <g class="line l18" transform="translate(0, 396)">
-      <rect x="0" y="0" width="856" height="96" rx="8" fill="#0f172a" stroke="#1e3a5f" stroke-width="1"/>
-      <text x="18" y="26" class="hi">Scenario                                          Hydrated   Baseline   AgentWire   Reduction   Latency   Recall</text>
-      <text x="18" y="46" class="txt">Triage GitHub PR failure &amp; Sentry stacktrace       3 / 120     11,074         666       <tspan class="ok">94.0%</tspan>   0.036ms     <tspan class="ok">PASS</tspan></text>
-      <text x="18" y="64" class="txt">Inspect slow Postgres table &amp; notify Slack         3 / 120     11,074         632       <tspan class="ok">94.3%</tspan>   0.031ms     <tspan class="ok">PASS</tspan></text>
-      <text x="18" y="82" class="txt">Refund Stripe charge &amp; update Notion runbook       3 / 120     11,074         658       <tspan class="ok">94.1%</tspan>   0.025ms     <tspan class="ok">PASS</tspan></text>
-    </g>
+    <!-- Ready prompt with blinking cursor -->
+    <text x="0" y="518" class="prompt">❯</text>
+    <rect x="16" y="506" width="8" height="14" rx="1" class="cursor"/>
   </g>
 </svg>
