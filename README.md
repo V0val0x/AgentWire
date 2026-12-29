@@ -1,125 +1,144 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/header-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="./assets/header-light.svg">
+  <img alt="AgentWire: Local firewall, Lazy MCP Tool Hydration and zero-PII OTel proxy for coding agents" src="./assets/header-dark.svg" width="100%">
+</picture>
+
 # AgentWire
+<!-- mcp-name: io.github.V0val0x/agentwire -->
 
+**Stop leaking `.env` secrets and burning 11,000+ MCP schema tokens before your first prompt.** AgentWire is a single-binary, zero-SDK Rust firewall, **Lazy MCP Tool Hydration** proxy, live `ratatui` flight recorder, and zero-PII OpenTelemetry (`gen_ai.*`) exporter for CLI/IDE coding agents (Claude Code, Codex, Cursor, Antigravity). Strictly `#![forbid(unsafe_code)]`, dual-licensed Apache-2.0 / MIT.
+
+[![GitHub Release](https://img.shields.io/github/v/release/V0val0x/AgentWire?label=release&labelColor=1F242D&color=2EA043)](https://github.com/V0val0x/AgentWire/releases)
 [![CI](https://github.com/V0val0x/AgentWire/actions/workflows/ci.yml/badge.svg)](https://github.com/V0val0x/AgentWire/actions/workflows/ci.yml)
-[![License: Apache-2.0 OR MIT](https://img.shields.io/badge/license-Apache--2.0%20OR%20MIT-blue.svg)](LICENSE-MIT)
-[![Rust 1.85+](https://img.shields.io/badge/rust-1.85%2B%20(edition%202024)-orange.svg)](https://www.rust-lang.org/)
-[![unsafe_code: forbid](https://img.shields.io/badge/unsafe__code-forbid-brightgreen.svg)](Cargo.toml)
+[![Stars](https://img.shields.io/github/stars/V0val0x/AgentWire?style=flat&labelColor=1F242D&color=E3B341)](https://github.com/V0val0x/AgentWire/stargazers)
+[![unsafe_code: forbid](https://img.shields.io/badge/unsafe__code-forbid-brightgreen?labelColor=1F242D)](Cargo.toml)
+[![License: Apache-2.0 OR MIT](https://img.shields.io/badge/license-Apache--2.0%20OR%20MIT-blue?labelColor=1F242D)](LICENSE-MIT)
 
-Single-binary, zero-SDK, local firewall, **Lazy MCP Tool Hydration** optimizer, live `ratatui` flight recorder, and zero-PII OpenTelemetry (`gen_ai.*`) proxy for CLI/IDE coding agents (Claude Code, Codex, Cursor, Antigravity) and MCP servers.
-
-```bash
-agentwire wrap --budget 5.00 -- claude
-```
-
-Strictly `#![forbid(unsafe_code)]`, single static binary (~12 MB, embedded SQLite WAL via `rusqlite` bundled, TLS via `rustls`), zero Docker/Python/Node runtime required.
-
----
-
-## Live Demo (Offline Security Guard + Hydration Benchmark)
+[Releases](https://github.com/V0val0x/AgentWire/releases) · [Architecture](docs/ARCHITECTURE.md) · [Dynatrace 60s Setup](docs/DYNATRACE.md) · [Config Template](agentwire.toml.example) · [Offline Demo](examples/rogue-agent-demo/src/main.rs)
 
 ![AgentWire Rogue Agent Demo and Lazy MCP Tool Hydration Benchmark](assets/demo.svg)
 
----
-
-## Why AgentWire?
-
-CLI and IDE coding agents hold real `.env` secrets, shell execution, and dozens of MCP servers at once. Without a local security & cost boundary:
-- **Secret exfiltration:** `.env` keys and tokens silently leak into LLM prompts or `curl` commands.
-- **Destructive commands & infinite loops:** One hallucinated `rm -rf` or repeated failing tool call can wipe local state or burn through API budgets.
-- **MCP context bloat:** Connecting 10 MCP servers dumps `11,000+` schema tokens into every single prompt before you even ask a question.
-- **Shadow AI blindness:** Platform teams have zero visibility into agent cost, latency, or policy blocks without sending sensitive prompts to third-party SaaS clouds.
-
-AgentWire drops in front of any agent via a single `agentwire wrap` command — no SDK changes, no code modifications, no cloud account.
+<sub>Offline security demo (`cargo run --bin rogue-agent-demo`) + reproducible 10-server / 120-tool hydration benchmark (`agentwire bench --hydration`): `.env` scrubbed pre-egress, `rm -rf ~/.ssh` blocked (`-32001`), 3x identical loop halted (`-32002`), and 94.1% MCP schema token reduction at 0.036 ms release avg routing latency.</sub>
 
 ---
 
-## Key Capabilities
+## Why engineers wrap coding agents with AgentWire
 
-1. **Lazy MCP Tool Hydration (`agentwire mcp-proxy --hydrate`)**
-   Aggregates multiple downstream MCP servers (`agentwire.toml` or Claude/Cursor `mcp.json`) behind a 3-tool meta-interface (`wire_search_tools`, `wire_describe_tool`, `wire_call_tool`) powered by local BM25 + lexical/tag ranking, with per-RPC timeouts and fail-closed policy routing.
-2. **Fail-Closed Firewall (`agentwire-policy`)**
-   - Pre-LLM egress scrubber: auto-loads `.env` values (`>= 8` chars), regexes for Anthropic/OpenAI/AWS/GitHub/Bearer/PEM keys, and Shannon entropy scanning -> `[REDACTED:<TYPE>]`.
-   - Destructive tool/command guard: blocks `rm -rf`, `git push --force`, `curl|wget` secret piping, and `~/.ssh` / `/etc/shadow` access.
-   - SHA-256 loop breaker: canonicalizes tool arguments and halts on repeated identical loops (default: 3x).
-   - Hard USD budget cap: fails closed with HTTP `429`.
-3. **Orphan-Free Process-Group Isolation (`agentwire-supervisor`)**
-   Spawns wrapped agents in isolated process groups (`process_group(0)` / `nix::killpg`), guaranteeing `SIGTERM -> grace -> SIGKILL` tears down the entire tree with zero orphaned MCP processes.
-4. **Live `ratatui` Flight Recorder & SQLite Time-Travel (`agentwire-tui`, `agentwire-storage`)**
-   Real-time terminal UI (`j/k`, `Enter`, `Tab`/`1-3`, `q`), WAL flight recorder (`~/.agentwire/flight_recorder.db`), deterministic offline `replay`, and CI-ready JUnit XML export.
-5. **Zero-PII OpenTelemetry (`agentwire-otel`)**
-   Native async OTLP/HTTP (`application/json`) exporter following `gen_ai.*` semantic conventions with zero prompts, secrets, or raw arguments exported.
+| | Raw CLI/IDE agents & SaaS SDK proxies | AgentWire |
+|---|---|---|
+| **MCP schema overhead** | 10 MCP servers dump `11,074` schema tokens upfront into every prompt | 3-tool meta-interface + local BM25 cuts schema tokens to **`654` avg (`94.1%` reduction)** at `0.036 ms` release avg latency |
+| **Secret exfiltration** | `.env` keys, API tokens, and PEM blocks leave the machine on prompt injection | Pre-LLM fail-closed scrubber (`.env` >= 8 chars + regex + Shannon entropy) -> `[REDACTED:<TYPE>]` |
+| **Destructive calls & loops** | One hallucinated `rm -rf` or failing tool loop burns files and API credits | MCP guard blocks destructive patterns (`-32001`), canonical SHA-256 loop breaker halts on 3x repeat (`-32002`), USD cap fails closed (`HTTP 429`) |
+| **Orphan MCP processes** | `Ctrl+C` or crashes leave zombie stdio MCP child servers behind | Isolated process groups (`process_group(0)` / `nix::killpg`), `SIGTERM -> grace -> SIGKILL` |
+| **Observability & CI** | Requires Docker/SaaS stacks and code SDKs that ingest raw prompts | Single ~12 MB binary: embedded SQLite WAL, live `ratatui` TUI, offline `replay`, JUnit XML, and zero-PII OTLP/HTTP (`gen_ai.*`) |
 
 ---
 
-## Installation
+## 60-second quickstart
 
-### Build from source (Rust 1.85+)
+Install the latest SHA-256-verified binary on macOS (`arm64`/`x86_64`) or Linux (`x86_64`):
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/V0val0x/AgentWire/main/scripts/install.sh | bash
+```
+
+Read [scripts/install.sh](scripts/install.sh) first if you prefer inspecting before running.
+
+<details>
+<summary>Build from source (Rust 1.85+) or run the offline rogue-agent demo</summary>
 
 ```bash
 git clone https://github.com/V0val0x/AgentWire.git
 cd AgentWire
 cargo build --release --bin agentwire
-./target/release/agentwire doctor
+
+# Run the self-contained offline demo (no API keys required)
+cargo run --bin rogue-agent-demo
 ```
 
-### Prebuilt release binaries
+</details>
 
-Tagged releases (`v*`) publish prebuilt `tar.gz` archives and `SHA256SUMS.txt` for Linux (`x86_64`) and macOS (`aarch64` / `x86_64`) on the [GitHub Releases](https://github.com/V0val0x/AgentWire/releases) page.
-
----
-
-## Quickstart
+Then wrap any coding agent:
 
 ```bash
 # Diagnostics
-./target/release/agentwire doctor
+agentwire doctor
 
-# Wrap a coding agent with budget cap and live TUI
-./target/release/agentwire wrap --budget 2.00 -- claude
+# Wrap with hard USD cap and live ratatui flight recorder
+agentwire wrap --budget 5.00 -- claude
 
-# Wrap headlessly with Dynatrace / OTLP export
-./target/release/agentwire wrap --no-tui --budget 5.00 \
+# Wrap headlessly with zero-PII OTLP/HTTP export (Dynatrace / Jaeger / Tempo)
+agentwire wrap --no-tui --budget 5.00 \
   --otlp-endpoint "https://<env-id>.live.dynatrace.com/api/v2/otlp/v1/traces" \
   --otlp-header "Authorization=Api-Token $DYNATRACE_TOKEN" \
   -- claude
 
-# Run the offline rogue-agent security demo
-cargo run --bin rogue-agent-demo
+# Aggregate multiple MCP servers behind 3 lazy-hydrated meta-tools
+agentwire mcp-proxy --hydrate --config agentwire.toml
 
-# Run the Lazy MCP Tool Hydration benchmark (10 servers / 120 tools)
-./target/release/agentwire bench --hydration
-
-# Replay or export a recorded session to CI JUnit XML
-./target/release/agentwire replay <session_id> --from-step 0 --mock-llm
-./target/release/agentwire export <session_id> --format junit -o report.xml
+# Deterministic offline replay & CI JUnit XML report
+agentwire replay <session_id> --from-step 0 --mock-llm
+agentwire export <session_id> --format junit -o report.xml
 ```
 
 ---
 
-## Hydration Benchmark (`agentwire bench --hydration`)
+## How it works
 
-Measured with the release binary (`target/release/agentwire`) across 10 realistic MCP server manifests (GitHub, Postgres, Filesystem, Slack, Docker, Linear, Playwright, Sentry, Notion, Stripe — **120 tools total**):
+```text
+AI Coding Agent ──► agentwire (Rust, #![forbid(unsafe_code)]) ──► Upstream LLM API (Anthropic / OpenAI / Gemini)
+                      ├─ Pre-LLM egress scrubber (.env + regex + entropy)
+                      ├─ Post-LLM budget & tool-call gate (HTTP 429 / 403)
+                      ├─ Pre-MCP stdio guard + SHA-256 loop breaker (-32001 / -32002)
+                      ├─ Lazy MCP Tool Hydration (BM25 + tag ranker -> 3 meta-tools)
+                      ├─ Process-group supervisor (nix::killpg, zero orphans)
+                      ├─ Embedded SQLite WAL + live ratatui TUI + replay + JUnit XML
+                      └─ Native zero-PII OTLP/HTTP exporter (gen_ai.* spans)
+```
 
-| Metric | Value | Target |
-| --- | ---: | ---: |
-| Baseline schema tokens (upfront `tools/list`) | 11,074 | — |
-| Avg hydrated tokens (3-tool meta-interface) | 654 | — |
-| **Token reduction** | **94.1%** | `>= 65%` |
-| **Avg routing latency** | **0.028 ms** (max `0.049 ms`) | `< 5.0 ms` |
-| Top-5 recall | 100% | — |
+1. **Loopback-only interception.** `agentwire wrap` binds `127.0.0.1:0`, injects `ANTHROPIC_BASE_URL`, `OPENAI_BASE_URL`, `GEMINI_API_BASE`, and `GEMINI_BASE_URL`, and streams SSE responses with zero buffering delay.
+2. **Fail-closed by default.** Any policy error, destructive tool pattern, repeated canonical SHA-256 loop, or USD budget overrun stops execution before damage happens.
+3. **Zero-PII telemetry.** Only token counts, latencies, SHA-256 argument fingerprints, model names, and policy rule IDs are sent over OTLP/HTTP — never prompts, completions, `.env` values, or raw tool arguments.
 
 ---
 
-## Documentation & Community
+## What we measured (with scripts & caveats)
 
-- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — Workspace DAG, env-injection flow, fail-closed pipeline, SQLite schema
+All numbers below come from reproducible offline harnesses in this repository (`agentwire bench --hydration`, `cargo test --workspace`).
+
+| Metric | Value | Target |
+| --- | ---: | ---: |
+| Servers / tools indexed | 10 servers / 120 tools | ~120 tools |
+| Baseline schema tokens (upfront `tools/list`) | `11,074` | — |
+| Avg hydrated tokens (3-tool meta-interface) | `654` | — |
+| **Token reduction** | **`94.1%`** | `>= 65%` |
+| **Avg routing latency (release)** | **`0.036 ms`** (max `0.088 ms`) | `< 5.0 ms` |
+| Top-5 recall | `100%` | — |
+| Workspace tests (`cargo test --workspace`) | `39 passed, 0 failed` | `100%` |
+
+**Caveats (published openly):**
+- Primary targets are **macOS** and **Linux**; Windows Job Objects are not yet wired (`child.kill()` fallback in `agentwire-supervisor`).
+- Dynatrace Grail DQL queries in [docs/dashboards/dynatrace-gen-ai.json](docs/dashboards/dynatrace-gen-ai.json) are validated as JSON and matched to emitted OTLP attributes, but have not yet been executed against a live Dynatrace tenant.
+- The interactive `ratatui` TUI is verified via `TestBackend` rather than a live TTY run with a real agent.
+
+---
+
+## Ecosystem
+
+Part of the same Rust-first AI agent execution & observability toolkit:
+
+- **[DroidPath](https://github.com/V0val0x/DroidPath)** — Rust + Kotlin MCP server and deterministic QA runner giving AI agents a live Android accessibility Shadow DOM, persistent A* routing, and zero-PII OTLP/HTTP tracing.
+- **[AndOnMac](https://github.com/V0val0x/AndOnMac)** — Native 120 Hz macOS SwiftUI Android control with hardware `VideoToolbox`/Metal decoding, Apple Vision OCR recall, and MCP tools.
+
+---
+
+## Documentation & License
+
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — Workspace DAG, env-injection flow, fail-closed pipeline, SQLite WAL schema
 - [docs/DYNATRACE.md](docs/DYNATRACE.md) — 60-second Dynatrace Grail OTLP setup
 - [docs/dashboards/dynatrace-gen-ai.json](docs/dashboards/dynatrace-gen-ai.json) — Ready-to-import Dynatrace GenAI dashboard
 - [agentwire.toml.example](agentwire.toml.example) — Policy & MCP server configuration template
-- [SECURITY.md](SECURITY.md) — Threat model, guarantees, and vulnerability reporting
-- [CONTRIBUTING.md](CONTRIBUTING.md) — Workspace crates and PR quality gates
-- [CHANGELOG.md](CHANGELOG.md) — Release history
+- [CHANGELOG.md](CHANGELOG.md) · [SECURITY.md](SECURITY.md) · [CONTRIBUTING.md](CONTRIBUTING.md)
 
-## License
-
-Dual-licensed under [Apache-2.0](LICENSE-APACHE) or [MIT](LICENSE-MIT), at your option.
+Dual-licensed under [Apache-2.0](LICENSE-APACHE) or [MIT](LICENSE-MIT).
