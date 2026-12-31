@@ -77,6 +77,14 @@ pub enum Command {
         #[arg(long)]
         hydration: bool,
     },
+    /// Audit an MCP configuration (`mcp.json` or tool manifest) for token bloat and security risks.
+    Audit {
+        /// Path to `mcp.json`, `~/.claude.json`, or a tool-manifest JSON array.
+        config: Option<PathBuf>,
+        /// Emit machine-readable JSON instead of a Markdown table.
+        #[arg(long)]
+        json: bool,
+    },
     /// Print local environment and build diagnostics.
     Doctor,
 }

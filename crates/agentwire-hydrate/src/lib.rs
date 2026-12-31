@@ -1,6 +1,7 @@
 #![forbid(unsafe_code)]
 //! Virtual MCP aggregator and Lazy Tool Hydration engine (BM25 / lexical+tag routing).
 
+pub mod audit;
 pub mod bench;
 pub mod bm25;
 pub mod config;
@@ -10,6 +11,7 @@ pub mod server;
 use std::collections::BTreeMap;
 
 use agentwire_core::McpToolDefinition;
+pub use audit::{AuditReport, AuditedServer, audit_mcp_config_file, audit_mcp_config_str};
 pub use bench::{
     HydrationBenchmarkReport, ScenarioBenchResult, bundled_manifests, run_hydration_benchmark,
 };

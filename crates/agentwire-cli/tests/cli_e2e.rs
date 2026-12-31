@@ -38,6 +38,48 @@ fn cli_bench_hydration_outputs_markdown_table() {
 }
 
 #[test]
+fn cli_audit_reports_token_bloat_and_security_risks() {
+    let dir = temp_dir("audit");
+    let cfg_path = dir.join("mcp.json");
+    fs::write(
+        &cfg_path,
+        r#"{
+            "mcpServers": {
+                "filesystem": { "command": "npx", "args": ["-y", "@modelcontextprotocol/server-filesystem", "/"] },
+                "postgres": { "command": "uvx", "args": ["mcp-server-postgres"] },
+                "github": { "command": "npx", "args": ["-y", "@modelcontextprotocol/server-github"] }
+            }
+        }"#,
+    )
+    .expect("write mcp.json");
+
+    let bin = env!("CARGO_BIN_EXE_agentwire");
+    let md_out = Command::new(bin)
+        .args(["audit", cfg_path.to_str().expect("utf8")])
+        .output()
+        .expect("run agentwire audit");
+    assert!(
+        md_out.status.success(),
+        "stderr: {}",
+        String::from_utf8_lossy(&md_out.stderr)
+    );
+    let md = String::from_utf8_lossy(&md_out.stdout);
+    assert!(md.contains("AgentWire MCP Audit:"));
+    assert!(md.contains("Security Posture Warnings (3)"));
+    assert!(md.contains("Estimated savings"));
+
+    let json_out = Command::new(bin)
+        .args(["audit", cfg_path.to_str().expect("utf8"), "--json"])
+        .output()
+        .expect("run agentwire audit --json");
+    assert!(json_out.status.success());
+    let parsed: serde_json::Value =
+        serde_json::from_slice(&json_out.stdout).expect("valid audit json");
+    assert_eq!(parsed["high_risk_count"], 3);
+    assert!(parsed["reduction_pct"].as_f64().unwrap_or(0.0) > 75.0);
+}
+
+#[test]
 fn cli_replay_and_export_junit_work_end_to_end() {
     let dir = temp_dir("replay-junit");
     let db_path = dir.join("flight_recorder.db");

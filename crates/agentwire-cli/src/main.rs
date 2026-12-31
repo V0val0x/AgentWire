@@ -10,8 +10,8 @@ use std::time::Duration;
 
 use agentwire_core::SessionId;
 use agentwire_hydrate::{
-    DownstreamPool, HydrationEngine, ToolHydrator, UnattachedExecutor, load_downstream_configs,
-    run_hydrating_mcp_stdio, run_hydration_benchmark,
+    DownstreamPool, HydrationEngine, ToolHydrator, UnattachedExecutor, audit_mcp_config_file,
+    load_downstream_configs, run_hydrating_mcp_stdio, run_hydration_benchmark,
 };
 use agentwire_otel::{OtlpConfig, OtlpHttpExporter};
 use agentwire_policy::{DefaultPolicyEngine, PolicyConfig};
@@ -83,7 +83,40 @@ async fn main() -> Result<()> {
             print!("{}", report.to_markdown());
             Ok(())
         }
+        Command::Audit { config, json } => run_audit(config, json),
     }
+}
+
+fn run_audit(config: Option<PathBuf>, json_out: bool) -> Result<()> {
+    let target = if let Some(path) = config {
+        path
+    } else {
+        let mut candidates = vec![PathBuf::from("mcp.json")];
+        if let Ok(home) = std::env::var("HOME") {
+            let h = PathBuf::from(home);
+            candidates.push(h.join(".claude.json"));
+            candidates.push(h.join(".cursor").join("mcp.json"));
+        }
+        candidates
+            .into_iter()
+            .find(|p| p.is_file())
+            .ok_or_else(|| {
+                anyhow::anyhow!(
+                    "no MCP config found (tried mcp.json, ~/.claude.json, ~/.cursor/mcp.json); pass a path explicitly"
+                )
+            })?
+    };
+
+    let report = audit_mcp_config_file(&target).map_err(|e| anyhow::anyhow!(e))?;
+    if json_out {
+        println!(
+            "{}",
+            report.to_json_pretty().map_err(|e| anyhow::anyhow!(e))?
+        );
+    } else {
+        print!("{}", report.to_markdown());
+    }
+    Ok(())
 }
 
 async fn run_wrap(

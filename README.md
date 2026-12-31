@@ -83,6 +83,10 @@ agentwire wrap --no-tui --budget 5.00 \
 # Aggregate multiple MCP servers behind 3 lazy-hydrated meta-tools
 agentwire mcp-proxy --hydrate --config agentwire.toml
 
+# Audit an MCP config (`mcp.json`, `~/.claude.json`, `~/.cursor/mcp.json`) for token bloat & security risks
+agentwire audit ~/.claude.json
+agentwire audit mcp.json --json
+
 # Deterministic offline replay & CI JUnit XML report
 agentwire replay <session_id> --from-step 0 --mock-llm
 agentwire export <session_id> --format junit -o report.xml
